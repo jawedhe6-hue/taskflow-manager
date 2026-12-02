@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow - Task Manager</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 40px 20px;
+  background: #0b1020;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+
+h1 {
+  color: #65e6c0;
+  font-size: 36px;
+}
+
+.subtitle {
+  color: #8995aa;
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+  margin: 30px 0;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  background: #182238;
+  color: white;
+  border: 1px solid #34415b;
+  border-radius: 10px;
+}
+
+button {
+  padding: 13px 18px;
+  background: #65e6c0;
+  color: #101827;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #182238;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+}
+
+li span {
+  overflow-wrap: anywhere;
+}
+
+.done {
+  text-decoration: line-through;
+  opacity: .5;
+}
+
+.delete {
+  background: #ff647c;
+}
+
+.stats {
+  color: #8995aa;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>TaskFlow.</h1>
+  <p class="subtitle">Organize your day. Focus on what matters.</p>
+
+  <div class="input-area">
+    <input id="taskInput" placeholder="Enter a new task...">
+    <button onclick="addTask()">Add +</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <p class="stats" id="stats">0 tasks</p>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  renderTasks();
+}
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  tasks.push({
+    id: Date.now(),
+    text: text,
+    done: false
+  });
+
+  input.value = "";
+  saveTasks();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(task =>
+    task.id === id
+      ? {...task, done: !task.done}
+      : task
+  );
+
+  saveTasks();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(task => task.id !== id);
+  saveTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  tasks.forEach(task => {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = task.text;
+    if (task.done) span.classList.add("done");
+
+    const actions = document.createElement("div");
+
+    const complete = document.createElement("button");
+    complete.textContent = task.done ? "Undo" : "Done";
+    complete.onclick = () => toggleTask(task.id);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.className = "delete";
+    remove.onclick = () => deleteTask(task.id);
+
+    actions.append(complete, remove);
+    li.append(span, actions);
+    list.appendChild(li);
+  });
+
+  const completed = tasks.filter(t => t.done).length;
+  document.getElementById("stats").textContent =
+    `${completed} completed / ${tasks.length} total tasks`;
+}
+
+document.getElementById("taskInput")
+  .addEventListener("keydown", e => {
+    if (e.key === "Enter") addTask();
+  });
+
+renderTasks();
+</script>
+
+</body>
+</html>
